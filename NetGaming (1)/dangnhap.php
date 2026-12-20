@@ -15,7 +15,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             'ho_ten' => $nguoiDung['ho_ten'],
             'vai_tro' => $nguoiDung['vai_tro'],
         ];
-        header('Location: trangchu.php');
+        if ($nguoiDung['vai_tro'] === 'Nguoi choi') {
+            header('Location: trangchu_khach.php');
+        } else {
+            header('Location: trangchu.php');
+        }
         exit;
     }
     $loi = 'Tên đăng nhập, mật khẩu hoặc trạng thái không hợp lệ.';
@@ -23,11 +27,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 ?>
 <!DOCTYPE html>
 <html lang="vi">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Đăng nhập - NET GAMING</title><link rel="stylesheet" href="style.css"></head>
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Đăng nhập - NET GAMING</title><link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
 <body class="login-page">
 <form class="login-box" method="post">
-    <div class="game-icon">🎮</div>
-    <h1>NET GAMING</h1>
+    <div style="display:flex">
+        <div style="margin-left: 10px;margin-right: 5px" class="game-icon"><i class="fa-solid fa-gamepad"></i></div>
+        <h1>NET GAMING</h1>
+    </div>
     <p>Đăng nhập quản lý quán Net</p>
     <?php if ($loi): ?><div class="alert-error"><?php echo e($loi); ?></div><?php endif; ?>
     <label>Tên đăng nhập</label><input type="text" name="ten_dang_nhap" required autofocus>
