@@ -15,11 +15,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             'ho_ten' => $nguoiDung['ho_ten'],
             'vai_tro' => $nguoiDung['vai_tro'],
         ];
-        if ($nguoiDung['vai_tro'] === 'Nguoi choi') {
-            header('Location: trangchu_khach.php');
-        } else {
-            header('Location: trangchu.php');
-        }
+        header('Location: trangchu.php');
         exit;
     }
     $loi = 'Tên đăng nhập, mật khẩu hoặc trạng thái không hợp lệ.';

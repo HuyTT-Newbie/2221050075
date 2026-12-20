@@ -82,29 +82,19 @@ function menu($trang)
     <aside class="sidebar">
         <div class="brand"><div class="game-icon">🎮</div><div><h2>NET GAMING</h2><small>Quản lý quán Net</small></div></div>
         <nav class="menu">
+            <a class="menu-item <?php echo $trang === 'trangchu' ? 'active' : ''; ?>" href="trangchu.php"><span>⌂</span> Trang chủ</a>
             <?php if (in_array($vaiTro, ['Admin', 'Nhan vien'], true)): ?>
-                <a class="menu-item <?php echo $trang === 'trangchu' ? 'active' : ''; ?>" href="trangchu.php"><span>⌂</span> Trang chủ</a>
-                <a class="menu-item <?php echo $trang === 'taikhoan' ? 'active' : ''; ?>" href="taikhoan.php"><span>♟</span> Tài khoản</a>
-                <a class="menu-item <?php echo $trang === 'maytinh' ? 'active' : ''; ?>" href="maytinh.php"><span>▣</span> Máy tính</a>
+            <a class="menu-item <?php echo $trang === 'taikhoan' ? 'active' : ''; ?>" href="taikhoan.php"><span>♟</span> Tài khoản</a>
+            <a class="menu-item <?php echo $trang === 'maytinh' ? 'active' : ''; ?>" href="maytinh.php"><span>▣</span> Máy tính</a>
             <?php endif; ?>
             <a class="menu-item <?php echo $trang === 'menu' ? 'active' : ''; ?>" href="menu.php"><span>🛒</span> Menu</a>
             <?php if (in_array($vaiTro, ['Admin', 'Nhan vien'], true)): ?>
-                <a class="menu-item <?php echo $trang === 'datdo' ? 'active' : ''; ?>" href="datdo.php"><span>▤</span> Đặt đồ</a>
+            <a class="menu-item <?php echo $trang === 'datdo' ? 'active' : ''; ?>" href="datdo.php"><span>▤</span> Đặt đồ</a>
             <?php endif; ?>
             <?php if (in_array($vaiTro, ['Admin', 'Thu ngan'], true)): ?>
-                <a class="menu-item <?php echo $trang === 'giaodich' ? 'active' : ''; ?>" href="giaodich.php"><span>◷</span> Giao dịch</a>
-                <a class="menu-item <?php echo $trang === 'naptien' ? 'active' : ''; ?>" href="naptien.php"><span>▣</span> Nạp tiền</a>
-                <a class="menu-item <?php echo $trang === 'duyetnap' ? 'active' : ''; ?>" href="admin_duyet_nap.php"><span>✔</span> Duyệt nạp</a>
+            <a class="menu-item <?php echo $trang === 'naptien' ? 'active' : ''; ?>" href="naptien.php"><span>▣</span> Nạp tiền</a>
             <?php endif; ?>
-            <?php if (in_array($vaiTro, ['Admin', 'Nhan vien'], true)): ?>
-                <a class="menu-item <?php echo $trang === 'admin_chat' ? 'active' : ''; ?>" href="admin_chat.php"><span>💬</span> Hỗ trợ khách</a>
-            <?php endif; ?>
-            <?php if (in_array($vaiTro, ['Nguoi choi'], true)): ?>
-                <a class="menu-item <?php echo $trang === 'trangchu' ? 'active' : ''; ?>" href="trangchu_khach.php"><span>⌂</span> Trang chủ</a>
-                <a class="menu-item <?php echo $trang === 'lichsunap' ? 'active' : ''; ?>" href="lichsunap_khach.php"><span>◷</span> Lịch sử nạp</a>
-                <a class="menu-item <?php echo $trang === 'naptien' ? 'active' : ''; ?>" href="naptien_khach.php"><span>▣</span> Nạp tiền (QR)</a>
-                <a class="menu-item <?php echo $trang === 'tinnhan' ? 'active' : ''; ?>" href="tinnhan.php"><span>💬</span> Hỗ trợ</a>
-            <?php endif; ?>
+            <a class="menu-item <?php echo $trang === 'giaodich' ? 'active' : ''; ?>" href="giaodich.php"><span>◷</span> Giao dịch</a>
         </nav>
         <a class="menu-item logout" href="dangxuat.php"><span>➜</span> Thoát</a>
         <div class="sidebar-art">🎮</div>
@@ -122,7 +112,6 @@ function dau_trang($tieuDe)
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title><?php echo e($tieuDe); ?> - NET GAMING</title>
         <link rel="stylesheet" href="style.css">
-        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     </head>
     <body>
     <?php

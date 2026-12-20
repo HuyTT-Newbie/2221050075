@@ -1,55 +1,159 @@
 <?php
-include 'ketnoi.php'; yeu_cau_quyen(['Admin','Nhan vien']);
-$tim=trim($_GET['tim'] ?? '');$trangThai=$_GET['trang_thai'] ?? '';
-$where='1=1';
-if($tim!==''){ $x=mysqli_real_escape_string($conn,$tim);$where.=" AND ten_may LIKE '%$x%'"; }
-if($trangThai!==''){ $x=mysqli_real_escape_string($conn,$trangThai);$where.=" AND trang_thai='$x'"; }
-$rows=mysqli_query($conn,"SELECT * FROM may_tinh WHERE $where ORDER BY ma_may");
-if($_SERVER['REQUEST_METHOD']==='POST'){
- if(($_POST['action']??'')==='xoa'){
-  $id=(int)$_POST['id'];mysqli_query($conn,"DELETE FROM may_tinh WHERE ma_may=$id");header('Location: maytinh.php');exit;
- }
- $id=(int)($_POST['id']??0);$ten=trim($_POST['ten_may']);$loai=$_POST['loai_may'];$tt=$_POST['trang_thai'];$cpu=$_POST['cpu'];$ram=$_POST['ram'];$gpu=$_POST['gpu'];
- if($id){$s=mysqli_prepare($conn,"UPDATE may_tinh SET ten_may=?,loai_may=?,trang_thai=?,cpu=?,ram=?,gpu=? WHERE ma_may=?");mysqli_stmt_bind_param($s,'ssssssi',$ten,$loai,$tt,$cpu,$ram,$gpu,$id);}
- else{$s=mysqli_prepare($conn,"INSERT INTO may_tinh(ten_may,loai_may,trang_thai,cpu,ram,gpu) VALUES(?,?,?,?,?,?)");mysqli_stmt_bind_param($s,'ssssss',$ten,$loai,$tt,$cpu,$ram,$gpu);}
- mysqli_stmt_execute($s);header('Location: maytinh.php');exit;
+include 'ketnoi.php';
+yeu_cau_quyen(['Admin', 'Nhan vien']);
+
+$tim = "";
+if (isset($_GET['tim'])) {
+    $tim = trim($_GET['tim']);
 }
-dau_trang('Máy tính');menu('maytinh');
+
+$tim_sql = mysqli_real_escape_string($conn, $tim);
+
+$sql = "SELECT * FROM may_tinh WHERE ten_may LIKE '%$tim_sql%' ORDER BY ma_may";
+$result = mysqli_query($conn, $sql);
+
+dau_trang('Quản lý máy tính');
+menu('maytinh');
 ?>
-<main class="main"><header class="topbar"><b>Quản lý máy tính</b></header><section class="content">
-<div class="page-heading"><h1>Máy tính</h1></div>
-<form class="search-row"><input name="tim" value="<?php echo e($tim); ?>" placeholder="Tìm số máy"><select name="trang_thai"><option value="">Tất cả trạng thái</option><option value="Trong">Trống</option><option value="Dang choi">Đang chơi</option><option value="Bao tri">Bảo trì</option></select><button class="btn btn-blue">Tìm</button></form>
-<div class="add-row"><button class="action-add" type="button" onclick="document.getElementById('may-form').style.display='block'">＋ Thêm máy</button></div>
-<form id="may-form" class="form-panel" method="post" style="display:none"><input type="hidden" name="id" value="0">
-<input name="ten_may" placeholder="Tên máy: Máy 01" required><select name="loai_may"><option>Vip</option><option>Thuong</option></select>
-<select name="trang_thai"><option value="Trong">Trống</option><option value="Dang choi">Đang chơi</option><option value="Bao tri">Bảo trì</option></select>
-<input name="cpu" placeholder="CPU"><input name="ram" placeholder="RAM"><input name="gpu" placeholder="GPU"><button class="btn btn-blue">Lưu</button></form>
-<div class="computer-legend" aria-label="Chú thích trạng thái máy">
-  <span><i class="legend-dot trong"></i>Trống - máy có thể sử dụng</span>
-  <span><i class="legend-dot dang-choi"></i>Đang chơi - máy đang có người sử dụng</span>
-  <span><i class="legend-dot bao-tri"></i>Bảo trì - máy tạm dừng sử dụng</span>
+
+<style>
+    .may-tinh-box {
+        background-color: white;
+        padding: 20px;
+        border: 1px solid #dddddd;
+        margin-top: 15px;
+    }
+
+    .may-tinh-box h1 {
+        color: #203b78;
+        margin-bottom: 15px;
+    }
+
+    .tim-kiem {
+        margin-bottom: 15px;
+    }
+
+    .tim-kiem input {
+        width: 250px;
+    }
+
+    .bang-may {
+        width: 100%;
+        border-collapse: collapse;
+        background-color: white;
+    }
+
+    .bang-may th, .bang-may td {
+        border: 1px solid #dddddd;
+        padding: 10px;
+        text-align: left;
+    }
+
+    .bang-may th {
+        background-color: #eef3fb;
+    }
+
+    .nut-them {
+        display: inline-block;
+        background-color: #15965a;
+        color: white;
+        padding: 10px;
+        text-decoration: none;
+        margin-bottom: 15px;
+    }
+
+    .nut-sua {
+        background-color: #fff2ce;
+        color: #805d00;
+        padding: 7px;
+        text-decoration: none;
+    }
+
+    .nut-xoa {
+        background-color: #fbe5e8;
+        color: #a62e3b;
+        padding: 7px;
+        border: 0;
+        cursor: pointer;
+    }
+
+    .trong {
+        color: green;
+    }
+
+    .dang-choi {
+        color: red;
+    }
+
+    .bao-tri {
+        color: #b07800;
+    }
+</style>
+
+<main class="main">
+    <header class="topbar">
+        <b>Quản lý máy tính</b>
+    </header>
+
+    <section class="content">
+        <div class="may-tinh-box">
+            <h1>Danh sách máy tính</h1>
+
+            <form class="tim-kiem" method="get">
+                <input type="text" name="tim" placeholder="Nhập tên máy cần tìm"
+                    value="<?php echo e($tim); ?>">
+                <button class="btn btn-blue" type="submit">Tìm kiếm</button>
+                <a class="btn btn-light" href="maytinh.php">Làm mới</a>
+            </form>
+
+            <a class="nut-them" href="themmay.php">+ Thêm máy tính</a>
+
+            <table class="bang-may">
+                <tr>
+                    <th>Mã máy</th>
+                    <th>Tên máy</th>
+                    <th>Loại máy</th>
+                    <th>Trạng thái</th>
+                    <th>CPU</th>
+                    <th>RAM</th>
+                    <th>GPU</th>
+                    <th>Thao tác</th>
+                </tr>
+
+                <?php
+                if (mysqli_num_rows($result) > 0) {
+                    while ($row = mysqli_fetch_assoc($result)) {
+                ?>
+                    <tr>
+                        <td><?php echo $row['ma_may']; ?></td>
+                        <td><?php echo e($row['ten_may']); ?></td>
+                        <td><?php echo e($row['loai_may']); ?></td>
+                        <td><?php echo e(hien_thi($row['trang_thai'])); ?></td>
+                        <td><?php echo e($row['cpu']); ?></td>
+                        <td><?php echo e($row['ram']); ?></td>
+                        <td><?php echo e($row['gpu']); ?></td>
+                        <td>
+                            <a class="nut-sua" href="suamay.php?id=<?php echo $row['ma_may']; ?>">Sửa</a>
+
+                            <form method="post" action="xoamay.php" style="display:inline;">
+                                <input type="hidden" name="id" value="<?php echo $row['ma_may']; ?>">
+                                <button class="nut-xoa" type="submit"
+                                    onclick="return confirm('Bạn có chắc muốn xóa máy này không?')">
+                                    Xóa
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                <?php
+                    }
+                } else {
+                    echo "<tr><td colspan='8'>Không tìm thấy máy tính.</td></tr>";
+                }
+                ?>
+            </table>
+        </div>
+    </section>
+</main>
 </div>
-<?php mysqli_data_seek($rows,0); $zones=['Vip'=>[],'Thuong'=>[]]; while($r=mysqli_fetch_assoc($rows)){$zone=$r['loai_may']==='Vip'?'Vip':'Thuong';$zones[$zone][]=$r;} ?>
-<?php foreach($zones as $zone=>$machines): if(!$machines) continue; ?>
-<section class="computer-zone">
-  <div class="zone-heading"><h2><?php echo $zone==='Vip'?'Khu VIP':'Khu thường'; ?></h2><span><?php echo count($machines); ?> máy</span></div>
-  <div class="computer-grid">
-  <?php foreach($machines as $r):
-    $statusClass=str_replace(' ','-',strtolower($r['trang_thai']));
-  ?>
-    <article class="computer-card <?php echo e($statusClass); ?>">
-      <div class="computer-icon">▰</div>
-      <h3><?php echo e($r['ten_may']); ?></h3>
-      <span class="computer-status"><?php echo e(hien_thi($r['trang_thai'])); ?></span>
-      <p><?php echo e($r['cpu']); ?></p>
-      <p><?php echo e($r['ram'].' · '.$r['gpu']); ?></p>
-      <div class="status-actions">
-        <a class="action-edit" href="suamay.php?id=<?php echo $r['ma_may']; ?>">Sửa</a>
-        <form method="post" onsubmit="return confirm('Xóa máy này?')"><input type="hidden" name="action" value="xoa"><input type="hidden" name="id" value="<?php echo $r['ma_may']; ?>"><button class="action-delete">Xóa</button></form>
-      </div>
-    </article>
-  <?php endforeach; ?>
-  </div>
-</section>
-<?php endforeach; ?>
-</section></main></div></body></html>
+</body>
+</html>
